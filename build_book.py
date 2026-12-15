@@ -7,7 +7,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.3.0"
+VERSION = "v3.4.0"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量", "#142f46"),
     (9, 20, "卷二", "算术张量几何", "#104944"),
@@ -144,14 +144,19 @@ def history_reader(text):
 
 
 def reading_excerpts(text):
-    """单独排印前言、指南和后记，沿用主稿的题名、署名和页眉。"""
+    """单独排印序言、前言、指南和后记，沿用主稿的题名、署名和页眉。"""
     preamble = text.split("#cover()", 1)[0]
-    for name, end in (("编者前言", "// END-AI-PREFACE"),
+    for name, end in (("序言", "// END-HUMAN-PREFACE"),
+                      ("编者前言", "// END-AI-PREFACE"),
                       ("阅读指南", "// END-READING-GUIDE"),
                       ("后记", "// END-AFTERWORD")):
         start = text.index(f'#(head.update)("{name}")')
         body = text[start:text.index(end, start)]
         head = preamble.replace('title: "算术张量几何"', f'title: "算术张量几何　{name}"')
+        if name == "序言":
+            head = head.replace('title: "算术张量几何　序言"', 'title: "算术张量几何　序言——来自人类"')
+            head = head.replace('author: "ChatGPT"', 'author: "李和"')
+            head = head.replace("从一张订单表到共享张量的几何下界", "李和　昆明理工大学　二〇二六年十二月十五日")
         yield name, head + body
 
 
