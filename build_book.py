@@ -7,7 +7,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.0.0"
+VERSION = "v3.1.0"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量", "#142f46"),
     (9, 20, "卷二", "算术张量几何", "#104944"),
@@ -66,12 +66,20 @@ def volume(text, chapters, number, spec):
     front = front.replace("set page(fill:ink,", f'set page(fill:rgb("{color}"),')
     start = text.index(f"// VOL{number}")
     introduction = text[start:text.index(f"#start({lo},", start)]
+    labels = set(re.findall(r"<(hist\w+)>", "\n".join(d[1] for _, d in rows)))
+    history = "\n\n".join(
+        line for line in text.split("// VOL1", 1)[0].splitlines()
+        if line.startswith("#indexline(") and line.rsplit('"', 2)[1] in labels
+    )
     toc = f"""#fresh()
 #(head.update)("本卷目录")
 = {name}　目录
 #indexline([卷首问题],"vol{number}")
 
 {directory(rows, 'c')}
+
+#sub[数学史与亲历记录]
+{history}
 
 #sub[随用随查]
 #indexline([附录 A 至 C　代数、面积、概率和微积分],"app")
