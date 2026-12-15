@@ -4,7 +4,9 @@
 #let warm=rgb("#b64b21")
 #let pale=rgb("#ecf5f3")
 #let sans="Microsoft YaHei"
-#let face=("Georgia", "SimSun")
+#let latin="New Computer Modern"
+#let face=(latin, "SimSun")
+#set text(number-type:"lining",number-width:"tabular")
 #let head=(update:s=>[#metadata(s)<running>], get:()=>context { let prev=query(<running>).filter(k=>k.location().page()<=here().page()); if prev.len()>0 {prev.last().value} else {"前言"} })
 #let parts=("向量、矩阵与共享张量","投影、谱点与渐近比较","双误差与算术下界","主定理与数域上的逼近","局部比较与应用","黎曼猜想的研究路线")
 #let neq=$≠$
@@ -18,7 +20,7 @@
   [算术张量几何 #h(1fr) #(head.get)()]
   v(2pt)
   line(length:100%,stroke:0.45pt+rgb("#b1cbca"))
-},footer:context align(center,text(font:"Georgia", size:9pt,fill:ink, counter(page).display("1"))))
+},footer:context align(center,text(font:latin, size:9.5pt,fill:ink, counter(page).display("1"))))
 #set text(font:face,lang:"zh",size:11.4pt,fill:ink)
 #set par(justify:true,leading:0.75em,spacing:0.86em)
 #show math.equation: set text(font:"New Computer Modern Math")
@@ -6004,7 +6006,7 @@ $ H(T_C;x)=2sqrt(2) log 3. $
 #fresh()
 #sub[把影子一层层叠起来]
 
-我们真的找一个投影方向来画。令正方形的四点依次为 $(0,0),(1,0),(1,1),(0,1)$，取 $g=(3,1)$。暂不把它化成单位向量，第 18.7 节用到的投影本来就允许伸缩。四个数从小到大为
+我们真的找一个投影方向来画。令正方形的四点依次为 $(0,0),(1,0),$ $(1,1),(0,1)$，取 $g=(3,1)$。暂不把它化成单位向量，第 18.7 节用到的投影本来就允许伸缩。四个数从小到大为
 
 $ g dot A=0, quad g dot D=1, quad g dot B=3, quad g dot C=4. $
 
@@ -10276,7 +10278,7 @@ $ u_0+q^m ((v-b) mod q). $
 #fresh()
 #(head.update)("参考文献")
 = 参考文献　从哪一节读起
-#let refitem(i,url,t,body)=block(above:12pt,below:12pt)[#tag(if i < 10 {"0"+str(i)} else {str(i)}) #h(4pt)#link(url,text(font:"Georgia",fill:sea,weight:"bold",size:10.5pt,t))#v(5pt)#body]
+#let refitem(i,url,t,body)=block(above:12pt,below:12pt)[#tag(if i < 10 {"0"+str(i)} else {str(i)}) #h(4pt)#link(url,text(font:latin,fill:sea,weight:"bold",size:10.5pt,t))#v(5pt)#body]
 #let root="https://github.com/openai/math/tree/main/preprints/"
 #refitem(1,root+"Arithmetic-tensor-geometry-December-11-2026",[Arithmetic tensor geometry], [OpenAI，2026 年 12 月 11 日版。全书的主要依据。先读第 1、2 节，再读第 8 节的定理 8.1。第 5 至 7 节讲比较与边界，第 9 至 15 节做维数归纳，第 16、17 节处理数域转移与矩阵积。附录 A、B 分别对应本书第 18、19 章。])
 #refitem(2,root+"Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026",[Euclidean geometry in the asymptotic spectrum of tensors],[OpenAI，2026 年 11 月 24 日版。谱系统存在性与平坦区域中的共享号码见定理 1.1、5.3。第 20 章的三角形筛选可对读原文第 5.1 节。])

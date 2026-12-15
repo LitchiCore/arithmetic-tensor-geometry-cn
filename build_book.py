@@ -7,7 +7,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.2.0"
+VERSION = "v3.2.1"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量", "#142f46"),
     (9, 20, "卷二", "算术张量几何", "#104944"),
