@@ -1,4 +1,4 @@
-"""编译第三版教学修订本、数学史选读、三卷与带题解的 24 份单章。"""
+"""编译合订本、数学史选读、三卷与带题解的 24 份单章。"""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -7,11 +7,11 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.4.1"
+VERSION = "v3.4.2"
 VOLUMES = (
-    (1, 8, "卷一", "基础与张量", "#142f46"),
-    (9, 20, "卷二", "算术张量几何", "#104944"),
-    (21, 24, "卷三", "黎曼猜想的研究路线", "#382e50"),
+    (1, 8, "卷一", "基础与张量"),
+    (9, 20, "卷二", "算术张量几何"),
+    (21, 24, "卷三", "黎曼猜想的研究路线"),
 )
 TIERS = ("基础计算", "概念辨析", "方法选择", "独立证明")
 
@@ -66,12 +66,12 @@ def directory(rows, prefix):
 
 
 def volume(text, chapters, number, spec):
-    lo, hi, name, title, color = spec
+    lo, hi, name, title = spec
     rows = [(n, chapters[n]) for n in range(lo, hi + 1)]
     front = text.split("// TOC", 1)[0]
-    front = front.replace("从一张订单表到共享张量的几何下界", f"{name}　·　{title}")
+    front = front.replace("从一张订单表到共享张量的几何下界", f"{name}　·　{title}", 1)
     front = front.replace('title: "算术张量几何"', f'title: "算术张量几何　{name}　{title}"')
-    front = front.replace("set page(fill:ink,", f'set page(fill:rgb("{color}"),')
+    front = front.replace("#cover()", f"#cover(book:{number})", 1)
     start = text.index(f"// VOL{number}")
     introduction = text[start:text.index(f"#start({lo},", start)]
     labels = set(re.findall(r"<(hist\w+)>", "\n".join(d[1] for _, d in rows)))
@@ -132,8 +132,8 @@ def history_reader(text):
     front = text.split('// HUMAN-PREFACE', 1)[0]
     front = front.replace("#let history-reader = false", "#let history-reader = true")
     front = front.replace('title: "算术张量几何"', 'title: "算术张量几何　数学史选读"')
-    front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能")
-    front = front.replace("set page(fill:ink,", 'set page(fill:rgb("#164745"),')
+    front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能", 1)
+    front = front.replace("#cover()", "#cover(book:4)", 1)
     directory = text[text.index('#(head.update)("数学史导读")'):text.index('// VOL1')]
     directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "本册沿用原书章号。可从时间轴按年代阅读，也可按问题选读。")
     sections = re.findall(r'^// HISTORY (\d+)\n(.*?)^// ENDHISTORY', text, re.M | re.S)

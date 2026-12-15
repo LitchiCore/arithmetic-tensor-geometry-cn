@@ -167,28 +167,73 @@
   ChatGPT-6.3 Astra
   #if dated [\ 二〇二六年十二月]
 ]
-#let cover()={
-  set page(fill:ink,header:none,footer:none,margin:(x:17mm,y:21mm))
-  set text(font:sans,fill:white)
-  text(size:10pt,tracking:1.4pt,fill:rgb("#98ddd1"))[数 学 自 学 读 本 #h(1fr) #text(tracking:0pt)[ChatGPT　编]]
-  v(33pt)
-  text(weight:"bold",size:35pt)[算术张量几何]
-  v(10pt)
-  text(size:13pt)[从一张订单表到共享张量的几何下界]
-  v(20pt)
-  let c=rgb("#8cd9cf")
-  let a=rgb("#ffac6e")
-  let b=rgb("#366078")
-  sketch(320,283,(
-    ..range(0,10).map(j=>(20,69+j*17,299,10+j*17,b)),
-    (30,219,112,39,c),(112,39,291,129,c),(291,129,200,247,c),(200,247,30,219,c),
-    (30,219,156,151,b),(291,129,156,151,b),(112,39,156,151,b),(156,151,200,247,b),
-    (30,219,30,254,a),(291,129,291,199,a),(30,254,291,199,a)
-  ),((30,219,a),(112,39,a),(291,129,a),(200,247,a),(156,151,c),(30,254,a),(291,199,a)),())
-  v(1fr)
-  line(length:100%,stroke:0.6pt+c)
-  v(8pt)
-  text(size:9pt,fill:c)[ARITHMETIC TENSOR GEOMETRY #h(1fr) 第三版教学修订本　2026]
+// 封面曲线。两组反向旋转的向量相加，转速为 m 和 f，得到 n=m+f 重旋转对称。
+// 以三次贝塞尔曲线连接各取样点。先绘偶数段再绘奇数段，形成交织的带面。
+#let cover-art(ink,accent,paper,book:0)=box(width:360pt,height:310pt,{
+  let m=(2,2,3,2,2).at(book)
+  let f=(1,1,1,3,5).at(book)
+  let n=m+f
+  let rot=(0deg,60deg,0deg,0deg,0deg).at(book)
+  let dim=(49pt,47pt,48pt,42pt,41pt).at(book)
+  let offset=(182pt,119pt,149pt,162pt,159pt).at(book)
+  let twist=(0,0,0,0.34,0.40).at(book)
+  let arc(i,a,reverse:false)={
+    let step=(if reverse {-18deg} else {18deg})/n
+    let dt=(if reverse {-calc.pi/30} else {calc.pi/30})/n
+    let start=(i+if reverse {1} else {0})*180deg/n
+    let p(t,h)={
+      let angle=twist*calc.sin(n*t)*1rad
+      let v=twist*n*calc.cos(n*t)
+      let r=f*t - rot + angle
+      let s=m*t + rot - angle
+      (
+        180pt + dim*(a*calc.sin(r) + 2*calc.sin(s) + h*((f+v)*a*calc.cos(r) + 2*(m - v)*calc.cos(s))),
+        offset + dim*(a*calc.cos(r) - 2*calc.cos(s) + h*(2*(m - v)*calc.sin(s) - (f+v)*a*calc.sin(r)))
+      )
+    }
+    let segs=range(10).map(k=>{
+      let t=start+k*step
+      curve.cubic(p(t,dt),p(t+step,-dt),p(t+step,0))
+    })
+    (if reverse {curve.line(p(start,0))} else {curve.move(p(start,0))},..segs)
+  }
+  let a(k)=0.38+1.24*k/21
+  for i in (..range(0,2*n,step:2), ..range(1,2*n,step:2)) {
+    place(top+left,curve(..arc(i,a(0)),..arc(i,a(21),reverse:true),fill:paper,stroke:none))
+    for k in range(22) {
+      let col=if k < 4 {accent} else {ink}
+      place(top+left,curve(..arc(i,a(k)),fill:none,stroke:(paint:col,thickness:1.12pt,cap:"round")))
+    }
+  }
+})
+
+#let cover(book:0)={
+  let paper=rgb("#f8f5eb")
+  let navy=rgb("#0d2546")
+  let print=rgb(("#103669","#1c579c","#006763","#482e74","#763420").at(book))
+  let accent=rgb(("#cb3f1c","#b52737","#b46813","#bb3444","#ae6b10").at(book))
+  let subtitle=("从一张订单表到共享张量的几何下界","基础与张量","算术张量几何","黎曼猜想的研究路线","从算筹到人工智能").at(book)
+  let edition=("合订本","第一卷","第二卷","第三卷","数学史选读").at(book)
+  let song=("STZhongsong","Noto Serif SC","SimSun")
+  set page(fill:paper,header:none,footer:none,margin:0pt)
+  set text(font:song,fill:navy,top-edge:"bounds",bottom-edge:"bounds")
+  set par(justify:false)
+  let row(y,it)=place(top+center,dy:y*1pt,it)
+  let rule(y)=row(y,line(length:362pt,stroke:0.55pt+print))
+  row(33,text(font:sans,weight:"bold",size:10pt,tracking:3pt,fill:print)[数学自学读本])
+  for dx in (-118pt,118pt) {
+    place(top+center,dx:dx,dy:38pt,line(length:126pt,stroke:0.55pt+print))
+  }
+  row(68,text(size:51pt,tracking:3.6pt)[算术张量几何])
+  row(130,text(font:"New Computer Modern",size:13pt,tracking:1.8pt,fill:print)[ARITHMETIC TENSOR GEOMETRY])
+  row(176,cover-art(print,accent,paper,book:book))
+  row(510,box[
+    #text(size:if book==0 {14pt} else {17pt},tracking:1pt,fill:accent)[#edition]#h(9pt)
+    #box(width:0.7pt,height:if book==0 {13pt} else {15pt},fill:accent)#h(9pt)
+    #text(size:if book==0 {14pt} else {17pt},tracking:0.4pt)[#subtitle]
+  ])
+  rule(553)
+  row(569,box[#text(font:latin,size:13pt,tracking:0.35pt)[ChatGPT-6.3 Astra]#h(6pt)#text(size:11pt)[编]])
 }
 #cover()
 #pagebreak()
@@ -203,7 +248,7 @@
 
 此前，我在 bilibili 上看到了 UP 主「分析学爱好者」的视频，他讲了许多 AI 轰炸数学界的新闻。加之我本身也是 AI 的重度使用者，在逐渐认识到 AI 如今的强大之后，仍不免瘫坐眩晕，极为震撼。
 
-「算术张量几何」是 AI 在数学研究中创造的一种强大工具，并被应用于黎曼猜想的研究。可以说是 AI 开始出现创造性的代表作之一，是一个在数学领域的强大工具。在我看来，属于人工智能的奇点已经到来了。
+「算术张量几何」是 AI 在数学研究中创造的一种强大工具，并被应用于黎曼猜想的研究，可以说是 AI 开始出现创造性的代表作之一。在我看来，属于人工智能的奇点已经到来了。
 
 我高一便开始使用 ChatGPT-4o，在当时是一个很厉害的模型，应付高中知识已经绰绰有余，不过当时我还是会去作业帮核对它给出的答案。到了现在，AI 在这些简单的问题上几乎不会出错，甚至千禧年七大数学难题也已经成为了低垂果实。
 
@@ -11757,4 +11802,4 @@ $ 27(d-1)(d-1)<d dot d dot d. $
 阿德里安·班纳，《普林斯顿微积分读本（修订版）》。可对读函数、连续性与可导性、求和、收敛判别和附录中的极限证明，留意作者如何回到已算过的题目，逐一检查定理的前提。
 
 #v(1fr)
-#cap[算术张量几何　·　中文自学读本　/　第三版教学修订本]
+#cap[算术张量几何　·　中文自学读本]
