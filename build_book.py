@@ -1,4 +1,4 @@
-"""编译第三版合订本、三卷与带题解的 24 份单章。"""
+"""编译第三版增补本、数学史选读、三卷与带题解的 24 份单章。"""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -7,7 +7,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.1.0"
+VERSION = "v3.2.0"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量", "#142f46"),
     (9, 20, "卷二", "算术张量几何", "#104944"),
@@ -119,6 +119,22 @@ def volume(text, chapters, number, spec):
                       text[text.index("// ENDANS"):]])
 
 
+def history_reader(text):
+    """从主稿提取前言、时间轴及正文中的史话，独立编排跳转和页码。"""
+    front = text.split('= 从四个数到三角形', 1)[0]
+    front = front.replace("#let history-reader = false", "#let history-reader = true")
+    front = front.replace('title: "算术张量几何"', 'title: "算术张量几何　数学史选读"')
+    front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能")
+    front = front.replace("set page(fill:ink,", 'set page(fill:rgb("#164745"),')
+    directory = text[text.index('#(head.update)("数学史导读")'):text.index('// VOL1')]
+    directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "这本选读保留原书章号。可按年代读，也可挑一篇讲给朋友听。")
+    sections = re.findall(r'^// HISTORY (\d+)\n(.*?)^// ENDHISTORY', text, re.M | re.S)
+    if [int(n) for n, _ in sections] != [2, 3, 6, 14, 20, 21, 22, 24]:
+        raise ValueError("数学史分组缺失或重复。")
+    return "\n".join([front, directory, '#fresh()\n#(head.update)("数学史选读")',
+                      *(section for _, section in sections)])
+
+
 def build():
     text = (BASE / "算术张量几何.typ").read_text(encoding="utf-8")
     preamble = text.split("#cover()", 1)[0]
@@ -126,6 +142,7 @@ def build():
     folder = OUTPUT / f"分章-{VERSION}"
     folder.mkdir(parents=True, exist_ok=True)
     render(OUTPUT / "算术张量几何.pdf", text)
+    render(OUTPUT / "数学史选读.pdf", history_reader(text))
     for i, spec in enumerate(VOLUMES, start=1):
         render(OUTPUT / (spec[2] + ".pdf"), volume(text, chapters, i, spec))
     with ZipFile(OUTPUT / "chapters.zip", "w", compression=ZIP_DEFLATED) as archive:
