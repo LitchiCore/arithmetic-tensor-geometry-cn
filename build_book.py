@@ -1,4 +1,4 @@
-"""编译第三版增补本、数学史选读、三卷与带题解的 24 份单章。"""
+"""编译第三版教学修订本、数学史选读、三卷与带题解的 24 份单章。"""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -7,7 +7,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.2.1"
+VERSION = "v3.3.0"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量", "#142f46"),
     (9, 20, "卷二", "算术张量几何", "#104944"),
@@ -39,6 +39,14 @@ def parse(text):
         body = text[start:stop]
         answer = text[text.index(f"#ans({n},"):].split("// ENDANS", 1)[0]
         answer = answer.split(f"#ans({int(n) + 1},", 1)[0].strip()
+        if body.count("#big[本章结论与证明范围]") != 1:
+            raise ValueError(f"第 {n} 章缺少独立的证明范围说明，或说明重复。")
+        sources = re.findall(r'^#scope\("([^"]+)","([^"]+)"', body, re.M)
+        anchors = {"c" + n}
+        anchors.update("s" + i for i in re.findall(r'^#sec\("([\d.]+)"', body, re.M))
+        anchors.update(re.findall(r"^#metadata\(\d+\)<(\w+)>", body, re.M))
+        if not sources or any(dest not in anchors for _, dest in sources):
+            raise ValueError(f"请检查第 {n} 章结论回链是否指向本章。")
         qs = re.findall(rf"^#drill\({n},(\d+),false\)", body, re.M)
         solutions = re.findall(rf"^#drill\({n},(\d+),true\)", answer, re.M)
         if not qs or qs != [str(i + 1) for i in range(len(qs))] or qs != solutions:
@@ -120,14 +128,14 @@ def volume(text, chapters, number, spec):
 
 
 def history_reader(text):
-    """从主稿提取前言、时间轴及正文中的史话，独立编排跳转和页码。"""
-    front = text.split('= 从四个数到三角形', 1)[0]
+    """从主稿提取时间轴及正文中的史话，独立编排跳转和页码。"""
+    front = text.split('// HUMAN-PREFACE', 1)[0]
     front = front.replace("#let history-reader = false", "#let history-reader = true")
     front = front.replace('title: "算术张量几何"', 'title: "算术张量几何　数学史选读"')
     front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能")
     front = front.replace("set page(fill:ink,", 'set page(fill:rgb("#164745"),')
     directory = text[text.index('#(head.update)("数学史导读")'):text.index('// VOL1')]
-    directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "这本选读保留原书章号。可按年代读，也可挑一篇讲给朋友听。")
+    directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "本册沿用原书章号。可从时间轴按年代阅读，也可按问题选读。")
     sections = re.findall(r'^// HISTORY (\d+)\n(.*?)^// ENDHISTORY', text, re.M | re.S)
     if [int(n) for n, _ in sections] != [2, 3, 6, 14, 20, 21, 22, 24]:
         raise ValueError("数学史分组缺失或重复。")
