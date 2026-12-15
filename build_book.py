@@ -9,7 +9,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.4.3"
+VERSION = "v3.5.0"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量"),
     (9, 20, "卷二", "算术张量几何"),
@@ -41,7 +41,7 @@ def parse(text):
         body = text[start:stop]
         answer = text[text.index(f"#ans({n},"):].split("// ENDANS", 1)[0]
         answer = answer.split(f"#ans({int(n) + 1},", 1)[0].strip()
-        if body.count("#big[本章结论与证明范围]") != 1:
+        if body.count("[本章结论与证明范围]") != 1:
             raise ValueError(f"第 {n} 章缺少独立的证明范围说明，或说明重复。")
         sources = re.findall(r'^#scope\("([^"]+)","([^"]+)"', body, re.M)
         anchors = {"c" + n}
@@ -67,6 +67,25 @@ def directory(rows, prefix):
     )
 
 
+def group_answers(chapter, text, starts):
+    """按题号安排换页。小标题与紧随其后的第一题放在同一页。"""
+    for first in starts:
+        target = rf"(?:^#sub\[[^\n]+\]\s+)?^#drill\({chapter},{first},true\)"
+        text, count = re.subn(target, lambda m: "#fresh()\n" + m[0], text, count=1, flags=re.M)
+        if not count:
+            raise ValueError(f"找不到第 {chapter} 章第 {first} 题的解答。")
+    return text
+
+
+# 单章另起一页排详解。分卷及合订本可跨章接排。
+SINGLE_BREAKS = {
+    1: (8,), 2: (9, 16), 3: (8,), 4: (7,), 5: (7,), 6: (7,),
+    7: (7,), 8: (7,), 9: (6,), 10: (7,), 11: (6,), 13: (6, 10),
+    14: (6,), 16: (7,), 17: (7,), 18: (8,), 19: (8,), 20: (7,),
+    21: (8, 12), 22: (7, 12), 23: (7, 11), 24: (7, 14),
+}
+
+
 def volume(text, chapters, number, spec):
     lo, hi, name, title = spec
     rows = [(n, chapters[n]) for n in range(lo, hi + 1)]
@@ -74,6 +93,8 @@ def volume(text, chapters, number, spec):
     front = front.replace("从一张订单表到共享张量的几何下界", f"{name}　·　{title}", 1)
     front = front.replace('title: "算术张量几何"', f'title: "算术张量几何　{name}　{title}"')
     front = front.replace("#cover()", f"#cover(book:{number})", 1)
+    guide = text[text.index("// READING-GUIDE"):text.index("// END-READING-GUIDE")]
+    origins = text[text.index("// ORIGINS"):text.index("// TIME")]
     start = text.index(f"// VOL{number}")
     introduction = text[start:text.index(f"#start({lo},", start)]
     labels = set(re.findall(r"<(hist\w+)>", "\n".join(d[1] for _, d in rows)))
@@ -84,6 +105,10 @@ def volume(text, chapters, number, spec):
     toc = f"""#fresh()
 #(head.update)("本卷目录")
 = {name}　目录
+#[
+#set par(spacing:0.64em)
+#indexline([阅读指南],"readhome")
+
 #indexline([卷首问题],"vol{number}")
 
 {directory(rows, 'c')}
@@ -92,16 +117,23 @@ def volume(text, chapters, number, spec):
 {history}
 
 #sub[随用随查]
-#indexline([附录 A 至 C　代数、面积、概率和微积分],"app")
+#indexline([算术张量几何从哪里来],"origins")
 
-#indexline([附录 D　本卷概念索引],"guide")
+#indexline([附录 A 至 C　代数、面积、概率和微积分],"app")
 
 #indexline([本卷练习详解],"solns")
 
 #indexline([后记与全书参考文献],"finish")
+
+#indexline([附录 D　本卷推导速查],"guide")
+
+#indexline([常用符号],"symbols")
+
+#indexline([中文索引],"subject")
+]
 """
-    appendix = text.split("// APP", 1)[1].split("#ans(1,", 1)[0]
-    common = appendix.split("#let whereis", 1)[0]
+    common = text.split("// APP", 1)[1].split('#fresh()\n#(head.update)("练习详解")', 1)[0]
+    appendix = text.split("// LOOKUP", 1)[1].split("// SUBJECT-INDEX", 1)[0]
     macro = re.search(r"^#let whereis.*$", appendix, re.M).group(0)
     entries = []
     for line in appendix.splitlines():
@@ -109,11 +141,11 @@ def volume(text, chapters, number, spec):
             key = line.rsplit('"', 2)[1].split(".")[0]
             if not key.isdecimal() or lo <= int(key) <= hi:
                 entries.append(line)
-    index = [macro, '#fresh()\n#(head.update)("附录 D　概念索引")',
-             '= 附录 D　本卷概念索引 <guide>', '点击下方条目回到推导所在的小节。\n#v(6pt)']
+    index = [macro, '#fresh()\n#(head.update)("附录 D　按章查推导")',
+             '= 附录 D　本卷推导速查 <guide>', '点击下方条目回到推导所在的小节。\n#v(6pt)']
     for j, entry in enumerate(entries):
-        if j and j % 18 == 0:
-            index.append("#fresh()\n= 本卷概念索引　续")
+        if len(entries) > 25 and j == (len(entries) + 1) // 2:
+            index.append("#fresh()\n= 本卷推导速查　续")
         index.append(entry)
     answers = f"""#fresh()
 #(head.update)("练习详解")
@@ -124,9 +156,21 @@ def volume(text, chapters, number, spec):
 
 #note[本卷收录第 {lo} 至 {hi} 章，共 {sum(data[3] for n, data in rows)} 道章末题。核对时请先找出与你的做法不同的第一步，试着判断两种做法各自需要哪些条件。]
 """
-    return "\n".join([front, toc, introduction, *(d[1] for _, d in rows),
-                      common, *index, answers, *(d[2] for _, d in rows),
-                      text[text.index("// ENDANS"):]])
+    # 分卷末尾单独平衡最后一组解答，保持同一题的推导完整。
+    solutions = [row[2] for _, row in rows]
+    solutions[-1] = group_answers(hi, solutions[-1], {8: (7,), 20: (9,)}.get(hi, ()))
+    lookup = text[text.index("// SUBJECT-INDEX"):]
+    if number == 1:
+        lookup = lookup.replace("#let index-spacing=5.02pt", "#let index-spacing=4.4pt")
+    elif number == 3:
+        lookup = lookup.replace("#let index-spacing=5.02pt", "#let index-spacing=6.6pt")
+        lookup = lookup.replace("#fresh()", "#v(12pt)", 1)
+    elif number == 2:
+        lookup = lookup.replace('#fresh()\n#(head.update)("中文索引")', '#v(12pt)\n#(head.update)("中文索引")')
+    return "\n".join([front, toc, guide, introduction, *(d[1] for _, d in rows), origins,
+                      common, answers, "#fresh()", *solutions,
+                      text[text.index("// ENDANS"):text.index("// LOOKUP")],
+                      *index, lookup])
 
 
 def history_reader(text):
@@ -136,12 +180,14 @@ def history_reader(text):
     front = front.replace('title: "算术张量几何"', 'title: "算术张量几何　数学史选读"')
     front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能", 1)
     front = front.replace("#cover()", "#cover(book:4)", 1)
-    directory = text[text.index('#(head.update)("数学史导读")'):text.index('// VOL1')]
+    directory = text[text.index('#(head.update)("数学史导读")'):text.index('// READING-GUIDE')]
+    directory = directory.replace("数学史目录　沿着问题读数学史", "沿着问题读数学史")
+    timeline = text[text.index("// TIME"):text.index("// ENDTIME")]
     directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "本册沿用原书章号。可从时间轴按年代阅读，也可按问题选读。")
     sections = re.findall(r'^// HISTORY (\d+)\n(.*?)^// ENDHISTORY', text, re.M | re.S)
     if [int(n) for n, _ in sections] != [2, 3, 6, 14, 20, 21, 22, 24]:
         raise ValueError("数学史分组缺失或重复。")
-    return "\n".join([front, directory, '#fresh()\n#(head.update)("数学史选读")',
+    return "\n".join([front, directory, timeline, '#fresh()\n#(head.update)("数学史选读")',
                       *(section for _, section in sections)])
 
 
@@ -178,7 +224,8 @@ def build():
         for n, (title, body, answer, _) in chapters.items():
             path = folder / f"{n:02} {title}.pdf"
             head = preamble.replace('title: "算术张量几何"', f'title: "第 {n} 章　{title}"')
-            render(path, "\n".join((head, body, answer)))
+            answer = group_answers(n, answer, SINGLE_BREAKS.get(n, ()))
+            render(path, "\n".join((head, body, "#fresh()", answer)))
             archive.write(path, path.name)
     print(f"{len(chapters)} 章，{sum(d[3] for d in chapters.values())} 道练习。")
 
