@@ -1,41 +1,133 @@
-"""排版合订本与独立分章。依赖 typst==0.15.2 及 README 中列出的字体。"""
+"""编译第三版合订本、三卷与带题解的 24 份单章。"""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import typst
 
+BASE = Path(__file__).resolve().parent
+OUTPUT = BASE / "output" / "pdf"
+VERSION = "v3.0.0"
+VOLUMES = (
+    (1, 8, "卷一", "基础与张量", "#142f46"),
+    (9, 20, "卷二", "算术张量几何", "#104944"),
+    (21, 24, "卷三", "黎曼猜想的研究路线", "#382e50"),
+)
+TIERS = ("基础计算", "概念辨析", "方法选择", "独立证明")
+
+
+def render(path, source):
+    try:
+        data, warnings = typst.compile_with_warnings(source.encode("utf-8"), root=str(BASE))
+    except typst.TypstError as err:
+        raise ValueError(f"{path.name}\n{err.diagnostic}") from err
+    if warnings:
+        raise ValueError(f"{path.name}\n" + "\n".join(map(str, warnings)))
+    path.write_bytes(data)
+
+
+def parse(text):
+    titles = re.findall(r"^#start\((\d+),\[(.+?)\]\)", text, re.M)
+    if [int(n) for n, _ in titles] != list(range(1, 25)):
+        raise ValueError("正文分章标记不全。")
+    if re.findall(r"^#ans\((\d+),\[(.+?)\]\)", text, re.M) != titles:
+        raise ValueError("题解的章号或标题与正文不同。")
+    chapters = {}
+    for n, title in titles:
+        start = text.index(f"#start({n},")
+        stop = text.index(f"#go({n})", start) + len(f"#go({n})")
+        body = text[start:stop]
+        answer = text[text.index(f"#ans({n},"):].split("// ENDANS", 1)[0]
+        answer = answer.split(f"#ans({int(n) + 1},", 1)[0].strip()
+        qs = re.findall(rf"^#drill\({n},(\d+),false\)", body, re.M)
+        solutions = re.findall(rf"^#drill\({n},(\d+),true\)", answer, re.M)
+        if not qs or qs != [str(i + 1) for i in range(len(qs))] or qs != solutions:
+            raise ValueError(f"请检查第 {n} 章习题及详解编号。")
+        tasks = body.split("#sub[自己动笔")[-1]
+        pos = [tasks.index(name) for name in TIERS] + [len(tasks)]
+        if not all("#drill(" in tasks[a:b] for a, b in zip(pos, pos[1:])):
+            raise ValueError(f"第 {n} 章的练习分组不完整。")
+        chapters[int(n)] = (title, body, answer, len(qs))
+    return chapters
+
+
+def directory(rows, prefix):
+    return "\n\n".join(
+        f'#indexline([第 {n} 章　{title}],"{prefix}{n}")' for n, (title, *_) in rows
+    )
+
+
+def volume(text, chapters, number, spec):
+    lo, hi, name, title, color = spec
+    rows = [(n, chapters[n]) for n in range(lo, hi + 1)]
+    front = text.split("// TOC", 1)[0]
+    front = front.replace("从一张订单表到共享张量的几何下界", f"{name}　·　{title}")
+    front = front.replace('title: "算术张量几何"', f'title: "算术张量几何　{name}　{title}"')
+    front = front.replace("set page(fill:ink,", f'set page(fill:rgb("{color}"),')
+    start = text.index(f"// VOL{number}")
+    introduction = text[start:text.index(f"#start({lo},", start)]
+    toc = f"""#fresh()
+#(head.update)("本卷目录")
+= {name}　目录
+#indexline([卷首问题],"vol{number}")
+
+{directory(rows, 'c')}
+
+#sub[随用随查]
+#indexline([附录 A 至 C　代数、面积、概率和微积分],"app")
+
+#indexline([附录 D　本卷概念索引],"guide")
+
+#indexline([本卷练习详解],"solns")
+
+#indexline([后记与全书参考文献],"finish")
+"""
+    appendix = text.split("// APP", 1)[1].split("#ans(1,", 1)[0]
+    common = appendix.split("#let whereis", 1)[0]
+    macro = re.search(r"^#let whereis.*$", appendix, re.M).group(0)
+    entries = []
+    for line in appendix.splitlines():
+        if line.startswith("#whereis("):
+            key = line.rsplit('"', 2)[1].split(".")[0]
+            if not key.isdecimal() or lo <= int(key) <= hi:
+                entries.append(line)
+    index = [macro, '#fresh()\n#(head.update)("附录 D　概念索引")',
+             '= 附录 D　本卷概念索引 <guide>', '点击下方条目回到推导所在的小节。\n#v(6pt)']
+    for j, entry in enumerate(entries):
+        if j and j % 18 == 0:
+            index.append("#fresh()\n= 本卷概念索引　续")
+        index.append(entry)
+    answers = f"""#fresh()
+#(head.update)("练习详解")
+= 本卷练习详解 <solns>
+点章名可查找本章详解。题目与解答左侧的编号可以往返跳转。
+
+{directory(rows, 'a')}
+
+#note[本卷收录第 {lo} 至 {hi} 章，共 {sum(data[3] for n, data in rows)} 道章末题。核对时请先找出与你的做法不同的第一步，试着判断两种做法各自需要哪些条件。]
+"""
+    return "\n".join([front, toc, introduction, *(d[1] for _, d in rows),
+                      common, *index, answers, *(d[2] for _, d in rows),
+                      text[text.index("// ENDANS"):]])
+
 
 def build():
-    base = Path(__file__).resolve().parent
-    source = base / "算术张量几何.typ"
-    text = source.read_text(encoding="utf-8")
-    folder = base / "output" / "pdf"
-    chapters = folder / "分章-v2.0.0"
-    chapters.mkdir(parents=True, exist_ok=True)
-    typst.compile(str(source), output=str(folder / "算术张量几何.pdf"))
-
-    # 每章单独编译，保留正文和详解之间的双向链接。
+    text = (BASE / "算术张量几何.typ").read_text(encoding="utf-8")
     preamble = text.split("#cover()", 1)[0]
-    matches = re.findall(r"^#start\((\d+),\[(.+?)\]\)", text, re.M)
-    if [int(n) for n, _ in matches] != list(range(1, 25)):
-        raise ValueError("没有找到完整的 24 章，请核对分章标记。")
-    if re.findall(r"^#ans\((\d+),\[(.+?)\]\)", text, re.M) != matches:
-        raise ValueError("正文和练习详解的章号或标题不一致。")
-    with ZipFile(folder / "chapters.zip", "w", compression=ZIP_DEFLATED) as archive:
-        for number, title in matches:
-            start = text.index(f"#start({number},")
-            end = text.index(f"#go({number})", start) + len(f"#go({number})")
-            answer = text.split(f"#ans({number},", 1)[1]
-            answer = answer.split("#ans(", 1)[0].split("// ENDANS", 1)[0]
-            if re.findall(r"^#q\((\d+)\)", answer, re.M) != ["1", "2", "3"]:
-                raise ValueError(f"请检查第 {number} 章习题详解的编号。")
-            manuscript = preamble + text[start:end] + f"\n#ans({number}," + answer
-            path = chapters / f"{int(number):02} {title}.pdf"
-            path.write_bytes(typst.compile(manuscript.encode("utf-8")))
+    chapters = parse(text)
+    folder = OUTPUT / f"分章-{VERSION}"
+    folder.mkdir(parents=True, exist_ok=True)
+    render(OUTPUT / "算术张量几何.pdf", text)
+    for i, spec in enumerate(VOLUMES, start=1):
+        render(OUTPUT / (spec[2] + ".pdf"), volume(text, chapters, i, spec))
+    with ZipFile(OUTPUT / "chapters.zip", "w", compression=ZIP_DEFLATED) as archive:
+        for n, (title, body, answer, _) in chapters.items():
+            path = folder / f"{n:02} {title}.pdf"
+            head = preamble.replace('title: "算术张量几何"', f'title: "第 {n} 章　{title}"')
+            render(path, "\n".join((head, body, answer)))
             archive.write(path, path.name)
+    print(f"{len(chapters)} 章，{sum(d[3] for d in chapters.values())} 道练习。")
 
 
 if __name__ == "__main__":
     build()
-
