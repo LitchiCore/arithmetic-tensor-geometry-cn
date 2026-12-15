@@ -1,4 +1,9 @@
-#set document(title: "算术张量几何", author: "ChatGPT", description: "从一张订单表到共享张量的几何下界")
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// 书稿与原创图稿适用本许可。第三方文献和素材保留原有授权，详见仓库 LICENSE.md。
+#let book-source = "https://github.com/LitchiCore/arithmetic-tensor-geometry-cn"
+#let book-license = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+#set document(title: "算术张量几何", author: "ChatGPT", description: "从一张订单表到共享张量的几何下界",
+  keywords: ("算术张量几何", "CC BY-NC-SA 4.0", book-license, book-source))
 #let ink=rgb("#142f46")
 #let sea=rgb("#006b69")
 #let warm=rgb("#b64b21")
@@ -20,7 +25,15 @@
   [算术张量几何 #h(1fr) #(head.get)()]
   v(2pt)
   line(length:100%,stroke:0.45pt+rgb("#b1cbca"))
-},footer:context align(center,text(font:sans, size:9.3pt,fill:ink, counter(page).display("1"))))
+},footer:context {
+  set text(font:sans, size:9.3pt, fill:ink)
+  if counter(page).get().first()==1 {
+    set text(size:7.3pt, fill:sea)
+    place(top+left,dy:1pt,link(book-license)[原创内容　CC BY-NC-SA 4.0])
+    place(top+right,dy:1pt,link(book-source + "/blob/main/LICENSE.md")[第三方材料依原授权　·　来源与许可])
+  }
+  align(center,counter(page).display("1"))
+})
 #set text(font:face,lang:"zh",size:11.4pt,fill:ink)
 #set par(justify:true,leading:0.79em,spacing:0.94em)
 #show math.equation: set text(font:"New Computer Modern Math")

@@ -2,13 +2,13 @@
 
 **数学自学读本 · 全三卷**　从两张定不出单价的收据开始，学会用矩阵记录线性映射，追踪张量在不同地点之间转换的代价，再看整除误差和数值误差怎样改变结论。最后一卷从调和级数重新起步，沿研究文献讨论黎曼猜想。
 
-[数学史选读 · 36 页](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-History-v3.4.2.pdf) · [合订本 PDF · 674 页](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-CN-v3.4.2.pdf) · [24 份单章 PDF 压缩包](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-chapters-v3.4.2.zip) · [全部下载](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/tag/v3.4.2)
+[数学史选读 · 36 页](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-History-v3.4.3.pdf) · [合订本 PDF · 674 页](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-CN-v3.4.3.pdf) · [24 份单章 PDF 压缩包](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-chapters-v3.4.3.zip) · [全部下载](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/tag/v3.4.3) · [许可说明](LICENSE.md)
 
 | 分卷下载 | 章节 | PDF 页数 | 章末题数 | 卷首问题 |
 | --- | --- | ---: | ---: | --- |
-| [第一卷　基础与张量](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Vol-1-v3.4.2.pdf) | 1 至 8 | 234 | 106 | 两张收据为什么仍然定不出单价？ |
-| [第二卷　算术张量几何](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Vol-2-v3.4.2.pdf) | 9 至 20 | 335 | 134 | 允许加减 8 的整数倍后，秩为 1 的表能逼近单位阵吗？ |
-| [第三卷　黎曼猜想的研究路线](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Vol-3-v3.4.2.pdf) | 21 至 24 | 176 | 61 | 级数已经发散，函数怎么还能往外延伸？ |
+| [第一卷　基础与张量](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Vol-1-v3.4.3.pdf) | 1 至 8 | 234 | 106 | 两张收据为什么仍然定不出单价？ |
+| [第二卷　算术张量几何](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Vol-2-v3.4.3.pdf) | 9 至 20 | 335 | 134 | 允许加减 8 的整数倍后，秩为 1 的表能逼近单位阵吗？ |
+| [第三卷　黎曼猜想的研究路线](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Vol-3-v3.4.3.pdf) | 21 至 24 | 176 | 61 | 级数已经发散，函数怎么还能往外延伸？ |
 
 三卷分别编排页码，保留全书的章号、节号和文献编号。各卷都有序言、编者前言、阅读指南、卷首问题、本卷目录、附录、题解和参考文献。合订本收录 301 道习题，分为基础计算、概念辨析、方法选择和独立证明。点击题号看详解，点击解答编号返回题目。单章 PDF 也保留这组跳转。
 
@@ -20,7 +20,7 @@
 
 《阅读指南》按问题编排，含展平练习、第二卷入门自测、第 12 章的分次读法和三份表的分组练习。各卷的指南从本卷的卷首问题讲起。合订本印刷页码第 1～2 页为序言，第 3～5 页为编者前言，第 6～15 页为阅读指南。
 
-[序言——来自人类](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Foreword-v3.4.2.pdf) · [编者前言](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Preface-v3.4.2.pdf) · [阅读指南](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Guide-v3.4.2.pdf) · [后记　第一个逗号](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-Afterword-v3.4.2.pdf)
+[序言——来自人类](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Foreword-v3.4.3.pdf) · [编者前言](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Preface-v3.4.3.pdf) · [阅读指南](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Guide-v3.4.3.pdf) · [后记　第一个逗号](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-Afterword-v3.4.3.pdf)
 
 ## 教材内容
 
@@ -45,45 +45,45 @@
 
 ### 向量、矩阵与共享张量
 
-1. [向量、基与张量的坐标](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-01.pdf)
-2. [矩阵与线性映射](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-02.pdf)
-3. [矩阵的秩与张量展平](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-03.pdf)
-4. [共享张量与凸包半周长](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-04.pdf)
+1. [向量、基与张量的坐标](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-01.pdf)
+2. [矩阵与线性映射](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-02.pdf)
+3. [矩阵的秩与张量展平](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-03.pdf)
+4. [共享张量与凸包半周长](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-04.pdf)
 
 ### 投影、谱点与渐近比较
 
-5. [方向投影与切割积分](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-05.pdf)
-6. [张量限制与谱泛函](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-06.pdf)
-7. [直和与求和不等式](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-07.pdf)
-8. [张量幂与渐近比较](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-08.pdf)
+5. [方向投影与切割积分](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-05.pdf)
+6. [张量限制与谱泛函](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-06.pdf)
+7. [直和与求和不等式](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-07.pdf)
+8. [张量幂与渐近比较](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-08.pdf)
 
 ### 双误差与算术下界
 
-9. [整除误差与数值误差](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-09.pdf)
-10. [行列式与矩阵秩下界](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-10.pdf)
-11. [模比较与传递性](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-11.pdf)
-12. [张量网络的边界与误差估计](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-12.pdf)
+9. [整除误差与数值误差](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-09.pdf)
+10. [行列式与矩阵秩下界](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-10.pdf)
+11. [模比较与传递性](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-11.pdf)
+12. [张量网络的边界与误差估计](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-12.pdf)
 
 ### 主定理与数域上的逼近
 
-13. [双误差下的几何下界](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-13.pdf)
-14. [绝对值与乘积公式](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-14.pdf)
-15. [数域的迹与有理逼近](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-15.pdf)
-16. [插值与数域转移](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-16.pdf)
+13. [双误差下的几何下界](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-13.pdf)
+14. [绝对值与乘积公式](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-14.pdf)
+15. [数域的迹与有理逼近](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-15.pdf)
+16. [插值与数域转移](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-16.pdf)
 
 ### 局部比较与应用
 
-17. [局部谱值与整体高度](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-17.pdf)
-18. [阿贝尔码与切割秩](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-18.pdf)
-19. [向量配置与最大权基](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-19.pdf)
-20. [三角形上的渐近构造](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-20.pdf)
+17. [局部谱值与整体高度](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-17.pdf)
+18. [阿贝尔码与切割秩](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-18.pdf)
+19. [向量配置与最大权基](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-19.pdf)
+20. [三角形上的渐近构造](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-20.pdf)
 
 ### 黎曼猜想的研究路线
 
-21. [黎曼 ζ 函数与欧拉乘积](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-21.pdf)
-22. [解析延拓与临界带](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-22.pdf)
-23. [零点与素数幂的波动](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-23.pdf)
-24. [张量估计与黎曼猜想](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.2/ATG-24.pdf)
+21. [黎曼 ζ 函数与欧拉乘积](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-21.pdf)
+22. [解析延拓与临界带](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-22.pdf)
+23. [零点与素数幂的波动](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-23.pdf)
+24. [张量估计与黎曼猜想](https://github.com/LitchiCore/arithmetic-tensor-geometry-cn/releases/download/v3.4.3/ATG-24.pdf)
 
 ## 编辑与编译
 
@@ -93,7 +93,17 @@
 typst compile 算术张量几何.typ 算术张量几何.pdf
 ```
 
-也可在安装上述字体的环境下用 Python 运行 `python build_book.py`，需先安装 `typst==0.15.2`。会在 `output/pdf` 生成合订本、《序言》《编者前言》《阅读指南》《后记》的单印本、《数学史选读》、三卷独立 PDF、分章目录 `分章-v3.4.2` 与中文文件名的分章压缩包。
+也可在安装上述字体的环境下用 Python 运行 `python build_book.py`，需先安装 `typst==0.15.2`。会在 `output/pdf` 生成合订本、《序言》《编者前言》《阅读指南》《后记》的单印本、《数学史选读》、三卷独立 PDF、分章目录 `分章-v3.4.3` 与中文文件名的分章压缩包。
+
+## 许可
+
+本项目按材料分别授权。使用前请查看[许可范围和署名示例](LICENSE.md)。
+
+| 内容 | 许可 |
+| --- | --- |
+| 书稿、原创封面与插图、PDF 中的原创内容 | [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)（署名、非商业性使用、相同方式共享） |
+| 构建脚本与辅助程序 | [MIT](LICENSES/MIT.txt) |
+| 第三方文献、素材、字体及软件依赖 | 保留各自的许可条件 |
 
 ## 主要研究资料
 

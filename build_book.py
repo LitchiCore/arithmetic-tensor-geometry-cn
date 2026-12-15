@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 LitchiCore
+# SPDX-License-Identifier: MIT
 """编译合订本、数学史选读、三卷与带题解的 24 份单章。"""
 from pathlib import Path
 import re
@@ -7,7 +9,7 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.4.2"
+VERSION = "v3.4.3"
 VOLUMES = (
     (1, 8, "卷一", "基础与张量"),
     (9, 20, "卷二", "算术张量几何"),
