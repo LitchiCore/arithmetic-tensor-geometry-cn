@@ -143,6 +143,18 @@ def history_reader(text):
                       *(section for _, section in sections)])
 
 
+def reading_excerpts(text):
+    """单独排印前言、指南和后记，沿用主稿的题名、署名和页眉。"""
+    preamble = text.split("#cover()", 1)[0]
+    for name, end in (("编者前言", "// END-AI-PREFACE"),
+                      ("阅读指南", "// END-READING-GUIDE"),
+                      ("后记", "// END-AFTERWORD")):
+        start = text.index(f'#(head.update)("{name}")')
+        body = text[start:text.index(end, start)]
+        head = preamble.replace('title: "算术张量几何"', f'title: "算术张量几何　{name}"')
+        yield name, head + body
+
+
 def build():
     text = (BASE / "算术张量几何.typ").read_text(encoding="utf-8")
     preamble = text.split("#cover()", 1)[0]
@@ -150,6 +162,8 @@ def build():
     folder = OUTPUT / f"分章-{VERSION}"
     folder.mkdir(parents=True, exist_ok=True)
     render(OUTPUT / "算术张量几何.pdf", text)
+    for name, source in reading_excerpts(text):
+        render(OUTPUT / (name + ".pdf"), source)
     render(OUTPUT / "数学史选读.pdf", history_reader(text))
     for i, spec in enumerate(VOLUMES, start=1):
         render(OUTPUT / (spec[2] + ".pdf"), volume(text, chapters, i, spec))
