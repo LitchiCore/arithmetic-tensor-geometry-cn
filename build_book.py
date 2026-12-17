@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 LitchiCore
 # SPDX-License-Identifier: MIT
-"""编译合订本、三卷、专题选读、数学史选读及带题解的单章。"""
+"""编译合订本、四卷、专题选读、数学史选读及带题解的单章。"""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -9,13 +9,14 @@ import typst
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output" / "pdf"
-VERSION = "v3.6.0"
+VERSION = "v3.7.0"
 TOPICS = tuple("13" + k for k in "ABCDE")
-CHAPTERS = (*range(1, 14), *TOPICS, *range(14, 25))
+CHAPTERS = (*range(1, 14), *TOPICS, *range(14, 34))
 VOLUMES = (
     (1, 8, "卷一", "基础与张量"),
     (9, 20, "卷二", "算术张量几何"),
-    (21, 24, "卷三", "黎曼猜想的研究路线"),
+    (21, 28, "卷三", "算术张量几何的应用"),
+    (29, 33, "卷四", "前沿研究选读"),
 )
 TIERS = ("基础计算", "概念辨析", "方法选择", "独立证明")
 
@@ -109,7 +110,7 @@ SINGLE_BREAKS = {
     1: (8,), 2: (9, 16), 3: (8,), 4: (7,), 5: (7,), 6: (7,),
     7: (7,), 8: (7,), 9: (6,), 10: (7,), 11: (6,), 13: (6, 10),
     14: (6,), 16: (7,), 17: (7,), 18: (8,), 19: (8,), 20: (7,),
-    21: (8, 12), 22: (7, 12), 23: (7, 11), 24: (7, 14),
+    29: (8, 12), 30: (7, 12), 31: (7, 11), 32: (7, 14),
 }
 
 
@@ -130,6 +131,10 @@ def volume(text, chapters, number, spec):
         line for line in text.split("// VOL1", 1)[0].splitlines()
         if line.startswith("#indexline(") and line.rsplit('"', 2)[1] in labels
     )
+    if history:
+        history = "#sub[数学史与亲历记录]\n" + history
+    elif number == 3:
+        history = "#appliedguide()"
     toc_style = "#set par(spacing:0.64em)"
     if number == 2:
         toc_style = "#set text(size:10.5pt)\n#set par(spacing:0.51em)"
@@ -144,7 +149,6 @@ def volume(text, chapters, number, spec):
 
 {directory(rows, 'c')}
 
-#sub[数学史与亲历记录]
 {history}
 
 #sub[随用随查]
@@ -194,12 +198,15 @@ def volume(text, chapters, number, spec):
     if number == 1:
         lookup = lookup.replace("#let index-spacing=5.02pt", "#let index-spacing=4.4pt")
     elif number == 3:
+        lookup = lookup.replace("#let index-spacing=5.02pt", "#let index-spacing=3.8pt")
+        lookup = lookup.replace('#fresh()\n#(head.update)("中文索引")', '#v(12pt)\n#(head.update)("中文索引")')
+    elif number == 4:
         lookup = lookup.replace("#let index-spacing=5.02pt", "#let index-spacing=6.6pt")
         lookup = lookup.replace("#fresh()", "#v(12pt)", 1)
     elif number == 2:
         lookup = lookup.replace('#fresh()\n#(head.update)("中文索引")', '#v(12pt)\n#(head.update)("中文索引")')
     return "\n".join([front, toc, guide, introduction, *(d[1] for _, d in rows), origins,
-                      common, answers, "#fresh()", *solutions,
+                      common, answers, "#fresh()" if number != 4 else "#v(8pt)", *solutions,
                       text[text.index("// ENDANS"):text.index("// LOOKUP")],
                       *index, lookup])
 
@@ -242,13 +249,13 @@ def history_reader(text):
     front = front.replace("#let history-reader = false", "#let history-reader = true")
     front = front.replace('title: "算术张量几何"', 'title: "算术张量几何　数学史选读"')
     front = front.replace("从一张订单表到共享张量的几何下界", "数学史选读　·　从算筹到人工智能", 1)
-    front = front.replace("#cover()", "#cover(book:4)", 1)
+    front = front.replace("#cover()", "#cover(book:5)", 1)
     directory = text[text.index('#(head.update)("数学史导读")'):text.index('// READING-GUIDE')]
     directory = directory.replace("数学史目录　沿着问题读数学史", "沿着问题读数学史")
     timeline = text[text.index("// TIME"):text.index("// ENDTIME")]
     directory = directory.replace("先按年代读，或按下面的问题挑一篇。", "本册沿用原书章号。可从时间轴按年代阅读，也可按问题选读。")
     sections = re.findall(r'^// HISTORY (\d+)\n(.*?)^// ENDHISTORY', text, re.M | re.S)
-    if [int(n) for n, _ in sections] != [2, 3, 6, 14, 20, 21, 22, 24]:
+    if [int(n) for n, _ in sections] != [2, 3, 6, 14, 20, 29, 30, 32]:
         raise ValueError("数学史分组缺失或重复。")
     return "\n".join([front, directory, timeline, '#fresh()\n#(head.update)("数学史选读")',
                       *(section for _, section in sections)])
